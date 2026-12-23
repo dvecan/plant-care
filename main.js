@@ -94,11 +94,11 @@ function estado(p) {
 
 function textoEstado(p) {
     const e = estado(p);
-    if (!e.proximo) return 'Sin próximo riego';
-    if (e.faltan < 0) return `Tocaba ${fechaRelativa(e.proximo)}`;
-    if (e.faltan === 0) return 'Toca hoy';
-    if (e.faltan === 1) return 'Mañana';
-    return `En ${e.faltan} días`;
+    if (!e.proximo) return 'Sin fecha de riego';
+    if (e.faltan < 0) return `${plural(-e.faltan, 'día', 'días')} de retraso`;
+    if (e.faltan === 0) return 'Regar hoy';
+    if (e.faltan === 1) return 'Regar mañana';
+    return `Regar en ${e.faltan} días`;
 }
 
 function abonoPendiente(p) {
@@ -224,7 +224,7 @@ class PlantCarePlugin extends Plugin {
         this.app.workspace.onLayoutReady(() => {
             const n = this.pendientes().length;
             if (this.datos.ajustes.avisoAlAbrir && n) {
-                aviso(`Hoy toca regar ${plural(n, 'planta', 'plantas')}.`, [{ texto: 'Ver', accion: () => this.abrirVista() }]);
+                aviso(`Hoy hay que regar ${plural(n, 'planta', 'plantas')}.`, [{ texto: 'Ver', accion: () => this.abrirVista() }]);
             }
         });
     }
@@ -444,7 +444,7 @@ class PlantCareView extends ItemView {
         }
 
         const cab = c.createDiv({ cls: 'ptt-cabecera' });
-        this.titulo(cab, toca.length ? `Hoy toca regar ${plural(toca.length, 'planta', 'plantas')}` : 'Hoy no toca regar', fecha);
+        this.titulo(cab, toca.length ? `Hoy hay que regar ${plural(toca.length, 'planta', 'plantas')}` : 'Hoy no hay que regar', fecha);
         if (toca.length > 1) {
             const f = cab.createDiv({ cls: 'ptt-fila' });
             const pos = boton(f, { texto: 'Posponer', cls: 'ptt-btn-suave' });
@@ -479,7 +479,7 @@ class PlantCareView extends ItemView {
 
         const abonar = activas.filter(tocaAbono);
         if (abonar.length) {
-            const s = this.seccion(izq, 'Toca abonar');
+            const s = this.seccion(izq, 'Por abonar');
             abonar.forEach(p => {
                 const f = this.filaPlanta(s, p, `Cada ${p.abonoCada} días`);
                 boton(f, { texto: 'Abonada', cls: 'ptt-btn-suave', alPulsar: () => pl.registrarCuidado(p, { tipo: 'abono', fecha: hoy() }) });
@@ -635,7 +635,7 @@ class PlantCareView extends ItemView {
             return [l, b];
         });
         const ord = boton(h, { texto: 'Ordenar', icono: 'arrow-up-down', cls: 'ptt-btn-suave ptt-colapsa', etiqueta: 'Ordenar' });
-        ord.addEventListener('click', () => abrirMenu(ord, [['sed', 'Las que antes tocan'], ['nombre', 'Por nombre'], ['nuevas', 'Las más nuevas']].map(([id, titulo]) => (
+        ord.addEventListener('click', () => abrirMenu(ord, [['sed', 'Por próximo riego'], ['nombre', 'Por nombre'], ['nuevas', 'Las más nuevas']].map(([id, titulo]) => (
             { titulo, marcado: this.orden === id, accion: () => { this.orden = id; listar(); } }))));
 
         const listar = () => {
@@ -802,7 +802,7 @@ class RondaModal extends ModalBase {
         const lista = pl.porSed(pl.activas()).filter(p => !p.eventos.some(e => e.tipo === 'riego' && e.fecha === this.fecha));
         const sel = new Set(this.fecha === hoy() ? lista.filter(p => estado(p).toca) : []);
         const c = this.contentEl;
-        c.createEl('p', { cls: 'ptt-nota', text: 'Toca las plantas que has regado.' });
+        c.createEl('p', { cls: 'ptt-nota', text: 'Marca las plantas que has regado.' });
         const atajos = c.createDiv({ cls: 'ptt-chips' });
         const g = c.createDiv({ cls: 'ptt-ronda-rejilla' });
         const items = lista.map(p => {
@@ -816,7 +816,7 @@ class RondaModal extends ModalBase {
             return [p, b];
         });
         if (!lista.length) g.createEl('p', { cls: 'ptt-nota ptt-ancho', text: 'Ya están todas regadas.' });
-        const grupos = [['Todas', () => true], ['Ninguna', null], ['Tocan esta semana', p => { const n = estado(p).faltan; return n !== null && n <= 7; }],
+        const grupos = [['Todas', () => true], ['Ninguna', null], ['Regar esta semana', p => { const n = estado(p).faltan; return n !== null && n <= 7; }],
             ...[...new Set(lista.map(p => lugares(p)[0]).filter(Boolean))].map(l => [l, p => lugares(p)[0] === l])];
         grupos.forEach(([texto, filtro]) => atajos.createEl('button', { cls: 'ptt-chip', text: texto, attr: { type: 'button' } })
             .addEventListener('click', () => { sel.clear(); if (filtro) lista.filter(filtro).forEach(p => sel.add(p)); pintar(); }));
@@ -1172,7 +1172,7 @@ class Ajustes extends PluginSettingTab {
         this.containerEl.empty();
         new Setting(this.containerEl)
             .setName('Avisar al abrir Obsidian')
-            .setDesc('Muestra un aviso si hoy toca regar alguna planta.')
+            .setDesc('Muestra un aviso si hoy hay que regar alguna planta.')
             .addToggle(t => t.setValue(this.plugin.datos.ajustes.avisoAlAbrir).onChange(async v => {
                 this.plugin.datos.ajustes.avisoAlAbrir = v;
                 await this.plugin.guardar();
