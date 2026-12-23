@@ -1,4 +1,4 @@
-# Plantetes
+# Plant Care
 
 Plugin de Obsidian para llevar el riego y el cuidado de tus plantas. Te dice qué toca regar hoy, guarda el historial de cada planta y funciona en ordenador y móvil.
 
@@ -20,10 +20,10 @@ La interfaz está en español.
 No está en el catálogo de plugins de la comunidad, así que se instala a mano:
 
 1. Descarga `main.js`, `styles.css` y `manifest.json`.
-2. Cópialos en `<tu vault>/.obsidian/plugins/plantetes-v2/`.
-3. En Obsidian, ve a Ajustes → Plugins de la comunidad, recarga la lista y activa «Plantetes 2».
+2. Cópialos en `<tu vault>/.obsidian/plugins/plant-care/`.
+3. En Obsidian, ve a Ajustes → Plugins de la comunidad, recarga la lista y activa «Plant Care».
 
-Ábrelo desde el icono del brote en la barra lateral o con el comando «Plantetes 2: Abrir».
+Ábrelo desde el icono del brote en la barra lateral o con el comando «Plant Care: Abrir».
 
 ## Tus datos
 

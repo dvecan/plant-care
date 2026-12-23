@@ -1,6 +1,6 @@
 const { Plugin, ItemView, Modal, Notice, Menu, MarkdownRenderer, PluginSettingTab, Setting, setIcon } = require('obsidian');
 
-const VIEW_TYPE = 'plantetes-v2-view';
+const VIEW_TYPE = 'plant-care-view';
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
@@ -200,11 +200,11 @@ function elegirFoto(alElegir) {
 
 /* ================================================================== */
 
-class PlantetesPlugin extends Plugin {
+class PlantCarePlugin extends Plugin {
     async onload() {
         await this.cargar();
-        this.registerView(VIEW_TYPE, (leaf) => new PlantetesView(leaf, this));
-        this.addRibbonIcon('sprout', 'Plantetes 2', () => this.abrirVista());
+        this.registerView(VIEW_TYPE, (leaf) => new PlantCareView(leaf, this));
+        this.addRibbonIcon('sprout', 'Plant Care', () => this.abrirVista());
         this.addCommand({ id: 'abrir', name: 'Abrir', callback: () => this.abrirVista() });
         this.addCommand({ id: 'ronda', name: 'Empezar ronda de riego', callback: () => new RondaModal(this).open() });
         this.addCommand({ id: 'nueva', name: 'Añadir planta', callback: () => new EditarModal(this, null).open() });
@@ -246,7 +246,7 @@ class PlantetesPlugin extends Plugin {
 
     refrescar() {
         this.pintarBarra();
-        this.app.workspace.getLeavesOfType(VIEW_TYPE).forEach(l => { if (l.view instanceof PlantetesView) l.view.pintar(); });
+        this.app.workspace.getLeavesOfType(VIEW_TYPE).forEach(l => { if (l.view instanceof PlantCareView) l.view.pintar(); });
     }
 
     pintarBarra() {
@@ -362,7 +362,7 @@ class PlantetesPlugin extends Plugin {
 
 /* ================================================================== */
 
-class PlantetesView extends ItemView {
+class PlantCareView extends ItemView {
     constructor(leaf, plugin) {
         super(leaf);
         this.plugin = plugin;
@@ -373,7 +373,7 @@ class PlantetesView extends ItemView {
         this.irAMes(hoy());
     }
     getViewType() { return VIEW_TYPE; }
-    getDisplayText() { return 'Plantetes'; }
+    getDisplayText() { return 'Plant Care'; }
     getIcon() { return 'sprout'; }
 
     async onOpen() {
@@ -438,7 +438,7 @@ class PlantetesView extends ItemView {
         if (!activas.length) {
             this.titulo(c, 'Aún no hay plantas', fecha);
             const v = c.createDiv({ cls: 'ptt-vacio' });
-            v.createEl('p', { text: 'Añade la primera y Plantetes te dirá cuándo regarla.' });
+            v.createEl('p', { text: 'Añade la primera y Plant Care te dirá cuándo regarla.' });
             boton(v, { texto: 'Añadir planta', cls: 'ptt-btn-agua', alPulsar: () => new EditarModal(pl, null).open() });
             return;
         }
@@ -783,7 +783,7 @@ class ModalBase extends Modal {
             if (b.disabled) return;
             b.disabled = true;
             try { await accion(); }
-            catch (e) { console.error('Plantetes', e); aviso('No se ha podido guardar. Inténtalo otra vez.'); }
+            catch (e) { console.error('Plant Care', e); aviso('No se ha podido guardar. Inténtalo otra vez.'); }
             finally { b.disabled = false; }
         });
         return b;
@@ -808,7 +808,7 @@ class RondaModal extends ModalBase {
         const items = lista.map(p => {
             const b = g.createEl('button', { cls: 'ptt-ronda-planta', attr: { type: 'button' } });
             const foto = b.createSpan({ cls: 'ptt-foto' });
-            PlantetesView.prototype.imagen.call({ plugin: pl }, foto, p);
+            PlantCareView.prototype.imagen.call({ plugin: pl }, foto, p);
             setIcon(foto.createSpan({ cls: 'ptt-ronda-marca' }), 'droplet');
             b.createEl('b', { text: nombres(p).principal });
             b.createSpan({ cls: estado(p).toca ? 'ptt-sed' : '', text: textoEstado(p) });
@@ -1180,4 +1180,4 @@ class Ajustes extends PluginSettingTab {
     }
 }
 
-module.exports = PlantetesPlugin;
+module.exports = PlantCarePlugin;
