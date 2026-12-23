@@ -4,6 +4,8 @@ Plugin de Obsidian para llevar el riego y el cuidado de tus plantas. Te dice qu�
 
 La interfaz está en español.
 
+![Pantalla Hoy de Plant Care: cuatro plantas por regar, cada una con su botón Regar, y a la derecha los riegos de los próximos días](docs/hoy.png)
+
 ## Qué hace
 
 - **Hoy:** las plantas que toca regar, las atrasadas y lo previsto para las próximas dos semanas.
