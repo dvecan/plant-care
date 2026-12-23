@@ -1,0 +1,460 @@
+/* Plantetes 2
+   El fondo y el texto salen del tema de Obsidian. El plugin solo aporta dos colores:
+   agua (acciones y nivel de riego) y barro (lo que tiene sed). El resto lo ponen las fotos. */
+
+.ptt,
+.ptt-aviso {
+    --ptt-agua: oklch(0.5 0.115 238);
+    --ptt-agua-fuerte: oklch(0.44 0.115 238);
+    --ptt-agua-clara: oklch(0.8 0.1 228);
+    --ptt-agua-fondo: oklch(0.62 0.12 235 / 0.32);
+    --ptt-sobre-agua: #fff;
+    --ptt-barro: oklch(0.53 0.145 38);
+    --ptt-suave: color-mix(in srgb, var(--text-normal) 7%, transparent);
+    --ptt-suave-2: color-mix(in srgb, var(--text-normal) 12%, transparent);
+    --ptt-linea: color-mix(in srgb, var(--text-normal) 11%, transparent);
+    --ptt-texto-2: color-mix(in srgb, var(--text-normal) 68%, transparent);
+    --ptt-r: 14px;
+    --ptt-r-control: 10px;
+}
+.theme-dark .ptt,
+.theme-dark .ptt-aviso {
+    --ptt-agua: oklch(0.77 0.1 230);
+    --ptt-agua-fuerte: oklch(0.83 0.09 230);
+    --ptt-agua-fondo: oklch(0.7 0.11 232 / 0.38);
+    --ptt-sobre-agua: oklch(0.2 0.04 238);
+    --ptt-barro: oklch(0.76 0.125 45);
+}
+
+:is(.ptt, #ptt) .ptt-oculto,
+.ptt-oculto { display: none !important; }
+
+/* ---------- Base ---------- */
+
+.view-content:is(.ptt-vista, #ptt) { padding: 0; overflow-y: auto; }
+:is(.ptt, #ptt) .ptt-raiz {
+    container-type: inline-size;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 32px calc(72px + env(safe-area-inset-bottom));
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text-normal);
+}
+:is(.ptt, #ptt) :is(h1, h2, h3, p, dl, dd, ol, ul) { margin: 0; padding: 0; }
+:is(.ptt, #ptt) :is(ol, ul) { list-style: none; }
+:is(.ptt, #ptt) h1 { font-size: 34px; line-height: 1.1; font-weight: 650; letter-spacing: -0.022em; color: var(--text-normal); text-wrap: balance; }
+:is(.ptt, #ptt) h2 { font-size: 17px; line-height: 1.3; font-weight: 620; letter-spacing: -0.008em; color: var(--text-normal); }
+:is(.ptt, #ptt) .ptt-nota { color: var(--ptt-texto-2); font-size: 14px; }
+:is(.ptt, #ptt) .ptt-ancho { grid-column: 1 / -1; }
+:is(.ptt, #ptt) img { display: block; max-width: none; border-radius: 0; cursor: inherit; }
+:is(.ptt, #ptt) button:focus-visible,
+:is(.ptt, #ptt) :is(input, textarea):focus-visible { outline: 2px solid var(--ptt-agua); outline-offset: 2px; box-shadow: none; }
+
+/* ---------- Botones ---------- */
+
+:is(.ptt, #ptt) button {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    justify-content: flex-start;
+    align-items: stretch;
+    white-space: normal;
+    cursor: pointer;
+}
+:is(.ptt, #ptt) button.ptt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: var(--ptt-r-control);
+    font-size: 15px;
+    font-weight: 560;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 120ms, opacity 120ms;
+}
+:is(.ptt, #ptt) button.ptt-btn-solo { width: 40px; padding: 0; flex: none; }
+:is(.ptt, #ptt) button.ptt-btn-agua { background: var(--ptt-agua); color: var(--ptt-sobre-agua); }
+:is(.ptt, #ptt) button.ptt-btn-agua:hover { background: var(--ptt-agua-fuerte); }
+:is(.ptt, #ptt) button.ptt-btn-suave { background: var(--ptt-suave); }
+:is(.ptt, #ptt) button.ptt-btn-suave:hover { background: var(--ptt-suave-2); }
+:is(.ptt, #ptt) button.ptt-btn-limpio { min-height: 32px; padding: 0 8px; color: var(--ptt-texto-2); font-size: 14px; }
+:is(.ptt, #ptt) button.ptt-btn-limpio.ptt-btn-solo { width: 32px; padding: 0; }
+:is(.ptt, #ptt) button.ptt-btn-limpio:hover { background: var(--ptt-suave); color: var(--text-normal); }
+:is(.ptt, #ptt) button.ptt-btn-peligro { background: var(--ptt-barro); color: #fff; }
+.theme-dark :is(.ptt, #ptt) button.ptt-btn-peligro { color: oklch(0.2 0.03 40); }
+:is(.ptt, #ptt) button.ptt-btn:disabled { opacity: 0.45; cursor: default; }
+:is(.ptt, #ptt) .ptt-btn-icono { display: inline-flex; }
+:is(.ptt, #ptt) .ptt-btn-icono svg { width: 17px; height: 17px; }
+:is(.ptt, #ptt) .ptt-fila { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Barra superior ---------- */
+
+:is(.ptt, #ptt) .ptt-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 36px; }
+:is(.ptt, #ptt) .ptt-pestanas { display: flex; gap: 22px; }
+:is(.ptt, #ptt) button.ptt-pestana {
+    padding: 9px 0 7px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    font-size: 16px;
+    font-weight: 560;
+    color: var(--ptt-texto-2);
+}
+:is(.ptt, #ptt) button.ptt-pestana:hover { color: var(--text-normal); }
+:is(.ptt, #ptt) button.ptt-pestana[aria-current] { color: var(--text-normal); border-bottom-color: currentColor; }
+:is(.ptt, #ptt) .ptt-barra-acciones { display: flex; gap: 8px; }
+
+:is(.ptt, #ptt) .ptt-cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+:is(.ptt, #ptt) .ptt-titulo p { margin-top: 6px; color: var(--ptt-texto-2); font-size: 16px; }
+:is(.ptt, #ptt) .ptt-cuerpo-plantas > .ptt-titulo { margin-bottom: 20px; }
+:is(.ptt, #ptt) .ptt-vacio { display: grid; justify-items: start; gap: 16px; margin-top: 16px; color: var(--ptt-texto-2); }
+
+/* ---------- Fotos y nivel de agua ---------- */
+
+:is(.ptt, #ptt) .ptt-foto {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--ptt-r);
+    background: var(--ptt-suave);
+}
+:is(.ptt, #ptt) .ptt-foto > img { width: 100%; height: 100%; object-fit: cover; }
+:is(.ptt, #ptt) .ptt-sin-foto { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-sin-foto svg { width: 34%; max-width: 48px; height: auto; stroke-width: 1.4; }
+
+:is(.ptt, #ptt) .ptt-nivel {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 10px;
+    height: 64px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: rgb(20 24 28 / 0.42);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.75);
+}
+:is(.ptt, #ptt) .ptt-nivel-agua {
+    position: absolute;
+    inset: auto 0 0;
+    background: var(--ptt-agua-clara);
+    transition: height 650ms cubic-bezier(0.3, 0, 0.15, 1);
+}
+
+/* ---------- Tarjetas ---------- */
+
+:is(.ptt, #ptt) .ptt-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 28px 18px; }
+:is(.ptt, #ptt) .ptt-rejilla-grande { grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); }
+:is(.ptt, #ptt) .ptt-tarjeta { display: flex; flex-direction: column; min-width: 0; }
+:is(.ptt, #ptt) button.ptt-tarjeta-foto { width: 100%; aspect-ratio: 4 / 5; }
+:is(.ptt, #ptt) .ptt-tarjeta-foto > img { transition: scale 400ms cubic-bezier(0.2, 0, 0, 1); }
+@media (hover: hover) { :is(.ptt, #ptt) .ptt-tarjeta-foto:hover > img { scale: 1.03; } }
+:is(.ptt, #ptt) .ptt-tarjeta-pie { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-top: 10px; flex: 1; }
+:is(.ptt, #ptt) .ptt-tarjeta-texto { min-width: 0; }
+:is(.ptt, #ptt) h3 { font-size: 15px; line-height: 1.3; font-weight: 600; letter-spacing: 0; color: var(--text-normal); overflow-wrap: anywhere; }
+:is(.ptt, #ptt) .ptt-tarjeta-sub { color: var(--ptt-texto-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.ptt, #ptt) .ptt-tarjeta-estado { color: var(--ptt-texto-2); font-size: 14px; }
+:is(.ptt, #ptt) .ptt-con-sed .ptt-tarjeta-estado,
+:is(.ptt, #ptt) .ptt-con-sed.ptt-ficha-estado b,
+:is(.ptt, #ptt) .ptt-sed { color: var(--ptt-barro); font-weight: 560; }
+:is(.ptt, #ptt) .ptt-regada .ptt-tarjeta-estado { visibility: hidden; }
+:is(.ptt, #ptt) .ptt-tarjeta-acciones { display: flex; gap: 8px; padding-top: 12px; }
+:is(.ptt, #ptt) .ptt-tarjeta-acciones .ptt-btn-agua { flex: 1; }
+
+/* Una sola planta pendiente: foto y datos en horizontal para no dejar media pantalla vacía. */
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una { grid-template-columns: minmax(0, 1fr); }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta { display: grid; grid-template-columns: min(280px, 45%) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: clamp(16px, 4%, 28px); }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta-foto { grid-row: 1 / 3; }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta-pie { align-items: flex-end; }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una h3 { font-size: clamp(18px, 3.4cqi, 24px); line-height: 1.2; letter-spacing: -0.015em; }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una :is(.ptt-tarjeta-sub, .ptt-tarjeta-estado) { font-size: 16px; margin-top: 3px; }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta-acciones { padding-bottom: 4px; }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta-acciones .ptt-btn-agua { flex: 0 1 180px; }
+
+/* ---------- Hoy ---------- */
+
+:is(.ptt, #ptt) .ptt-hoy { display: grid; gap: 40px; }
+:is(.ptt, #ptt) .ptt-hoy-principal { display: grid; gap: 40px; align-content: start; min-width: 0; }
+:is(.ptt, #ptt) .ptt-seccion { display: grid; gap: 12px; align-content: start; min-width: 0; }
+:is(.ptt, #ptt) .ptt-seccion-cab { display: flex; align-items: center; justify-content: space-between; }
+@container (min-width: 860px) {
+    :is(.ptt, #ptt) .ptt-hoy { grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; }
+}
+
+:is(.ptt, #ptt) .ptt-mini { flex: none; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; position: relative; background: var(--ptt-suave); }
+:is(.ptt, #ptt) .ptt-mini img { width: 100%; height: 100%; object-fit: cover; }
+:is(.ptt, #ptt) .ptt-mini-icono { display: grid; place-items: center; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-mini-icono svg { width: 18px; height: 18px; }
+:is(.ptt, #ptt) .ptt-pila-fotos { display: flex; flex-wrap: wrap; gap: 8px; }
+
+:is(.ptt, #ptt) .ptt-dias { display: grid; }
+:is(.ptt, #ptt) .ptt-dia { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--ptt-linea); }
+:is(.ptt, #ptt) .ptt-dia:last-child { border-bottom: 1px solid var(--ptt-linea); }
+:is(.ptt, #ptt) .ptt-dia-fecha { display: grid; align-content: start; line-height: 1.15; padding-top: 2px; }
+:is(.ptt, #ptt) .ptt-dia-fecha b { font-size: 20px; font-weight: 620; font-variant-numeric: tabular-nums; }
+:is(.ptt, #ptt) .ptt-dia-fecha span { font-size: 13px; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-dia-lista { display: grid; gap: 6px; }
+:is(.ptt, #ptt) button.ptt-dia-planta { display: flex; align-items: center; gap: 10px; border-radius: 10px; min-width: 0; font-size: 14px; line-height: 1.3; }
+:is(.ptt, #ptt) button.ptt-dia-planta:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+
+:is(.ptt, #ptt) .ptt-item { display: flex; align-items: center; gap: 12px; }
+:is(.ptt, #ptt) .ptt-item-texto { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
+:is(.ptt, #ptt) .ptt-item-texto b { font-weight: 580; font-size: 15px; }
+:is(.ptt, #ptt) .ptt-item-texto span { color: var(--ptt-texto-2); font-size: 14px; }
+
+:is(.ptt, #ptt) .ptt-siguiente { display: flex; align-items: center; gap: 24px; }
+:is(.ptt, #ptt) .ptt-siguiente > div { display: grid; justify-items: start; gap: 4px; }
+:is(.ptt, #ptt) .ptt-siguiente h2 { font-size: 22px; }
+:is(.ptt, #ptt) .ptt-siguiente .ptt-btn { margin-top: 12px; }
+:is(.ptt, #ptt) button.ptt-siguiente-foto { width: 42%; max-width: 260px; aspect-ratio: 4 / 5; flex: none; }
+
+/* ---------- Plantas ---------- */
+
+:is(.ptt, #ptt) .ptt-herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 26px; }
+:is(.ptt, #ptt) .ptt-buscar { position: relative; flex: 0 1 240px; }
+:is(.ptt, #ptt) .ptt-buscar > span { position: absolute; left: 12px; top: 0; bottom: 0; display: grid; place-items: center; color: var(--ptt-texto-2); pointer-events: none; }
+:is(.ptt, #ptt) .ptt-buscar svg { width: 16px; height: 16px; }
+:is(.ptt, #ptt) .ptt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(.ptt, #ptt) .ptt-herramientas .ptt-chips { flex: 1; }
+:is(.ptt, #ptt) button.ptt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 18px;
+    background: var(--ptt-suave);
+    font-size: 14px;
+    font-weight: 540;
+    white-space: nowrap;
+}
+:is(.ptt, #ptt) button.ptt-chip:hover { background: var(--ptt-suave-2); }
+:is(.ptt, #ptt) button.ptt-chip[aria-pressed="true"] { background: var(--text-normal); color: var(--background-primary); }
+:is(.ptt, #ptt) .ptt-chip-n { opacity: 0.65; font-variant-numeric: tabular-nums; }
+
+:is(.ptt, #ptt) :is(input[type="text"], input[type="search"], input[type="number"], input[type="date"], textarea) {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--ptt-r-control);
+    background: var(--ptt-suave);
+    box-shadow: none;
+    color: var(--text-normal);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+}
+:is(.ptt, #ptt) .ptt-buscar input[type="search"] { padding-left: 36px; }
+:is(.ptt, #ptt) :is(input, textarea)::placeholder { color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) textarea { resize: none; overflow: hidden; }
+
+:is(.ptt, #ptt) .ptt-herramientas > .ptt-btn { margin-left: auto; }
+@container (max-width: 1000px) {
+    :is(.ptt, #ptt) .ptt-buscar { flex: 1 1 200px; max-width: 360px; }
+    :is(.ptt, #ptt) .ptt-herramientas .ptt-chips { order: 3; flex: 1 0 100%; }
+}
+
+:is(.ptt, #ptt) input[type="date"]::-webkit-datetime-edit-text { color: var(--ptt-texto-2); }
+
+:is(.ptt, #ptt) input[type="date"] { position: relative; padding-left: 38px; }
+:is(.ptt, #ptt) input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; left: 12px; top: 0; bottom: 0; margin: auto 0; padding: 0; }
+
+/* ---------- Calendario ---------- */
+
+:is(.ptt, #ptt) .ptt-cal { display: grid; gap: 32px; align-items: start; }
+@container (min-width: 860px) {
+    :is(.ptt, #ptt) .ptt-cal { grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; }
+}
+:is(.ptt, #ptt) .ptt-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+:is(.ptt, #ptt) .ptt-mes-cab { text-align: center; font-size: 13px; color: var(--ptt-texto-2); padding-bottom: 2px; }
+:is(.ptt, #ptt) button.ptt-celda {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--ptt-suave);
+    font-variant-numeric: tabular-nums;
+}
+:is(.ptt, #ptt) button.ptt-celda:hover { background: var(--ptt-suave-2); }
+:is(.ptt, #ptt) button.ptt-celda[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--text-normal); }
+:is(.ptt, #ptt) button.ptt-fuera { opacity: 0.4; }
+:is(.ptt, #ptt) .ptt-celda-agua { position: absolute; inset: auto 0 0; background: var(--ptt-agua-fondo); }
+:is(.ptt, #ptt) .ptt-celda-n { position: relative; font-size: 14px; line-height: 1; font-weight: 540; }
+:is(.ptt, #ptt) .ptt-es-hoy .ptt-celda-n { align-self: flex-start; margin: -4px; padding: 4px 6px; border-radius: 8px; background: var(--text-normal); color: var(--background-primary); }
+:is(.ptt, #ptt) .ptt-celda-pie { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+:is(.ptt, #ptt) .ptt-celda-regadas { font-size: 20px; font-weight: 620; line-height: 1; }
+:is(.ptt, #ptt) .ptt-celda-previstas { display: flex; align-items: center; }
+:is(.ptt, #ptt) .ptt-micro { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; background: var(--background-secondary); box-shadow: 0 0 0 2px var(--background-primary); }
+:is(.ptt, #ptt) .ptt-micro + .ptt-micro { margin-left: -6px; }
+:is(.ptt, #ptt) .ptt-micro img { width: 100%; height: 100%; object-fit: cover; }
+:is(.ptt, #ptt) .ptt-atrasada .ptt-micro { box-shadow: 0 0 0 2px var(--ptt-barro); }
+:is(.ptt, #ptt) .ptt-celda-cuenta { margin-left: 4px; font-size: 13px; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-celda-total { display: none; }
+:is(.ptt, #ptt) .ptt-celda-punto { position: absolute; top: 11px; right: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-normal); }
+:is(.ptt, #ptt) .ptt-cal-lado { display: grid; gap: 22px; align-content: start; }
+:is(.ptt, #ptt) .ptt-cal-dia { font-size: 20px; }
+:is(.ptt, #ptt) .ptt-cal-lado .ptt-seccion h2 { font-size: 15px; }
+
+/* ---------- Modales ---------- */
+
+.modal:is(.ptt-modal, #ptt) { --ptt-r: 12px; border-radius: 18px; padding: 24px; background: var(--background-primary); backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 15px; line-height: 1.45; }
+.modal:is(.ptt-modal, #ptt) .modal-header { margin-bottom: 14px; }
+.modal:is(.ptt-modal, #ptt) .modal-title { font-size: 22px; line-height: 1.2; font-weight: 640; letter-spacing: -0.015em; }
+.modal:is(.ptt-corto, #ptt) { width: min(440px, 94vw); }
+.modal:is(.ptt-corto, #ptt) .modal-content { display: grid; gap: 16px; }
+:is(.ptt, #ptt) .ptt-extra { display: grid; gap: 16px; }
+:is(.ptt, #ptt) .ptt-modal-pie { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
+
+:is(.ptt, #ptt) .ptt-campo { display: grid; gap: 6px; align-content: start; }
+:is(.ptt, #ptt) .ptt-campo-nombre { font-size: 14px; font-weight: 560; }
+:is(.ptt, #ptt) .ptt-con-sufijo { display: flex; align-items: center; gap: 10px; }
+:is(.ptt, #ptt) .ptt-con-sufijo input { width: 130px; }
+:is(.ptt, #ptt) .ptt-adjunto { display: flex; align-items: center; gap: 12px; }
+:is(.ptt, #ptt) .ptt-adjunto img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
+:is(.ptt, #ptt) .ptt-adjunto img[hidden] { display: none; }
+
+.modal:is(.ptt-ronda, #ptt) { width: min(780px, 94vw); height: min(780px, 88vh); max-height: 88vh; display: flex; flex-direction: column; }
+.modal:is(.ptt-ronda, #ptt) .modal-content { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; overflow: hidden; margin: 0 -4px; padding: 0 4px; }
+:is(.ptt, #ptt) .ptt-ronda-rejilla { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 18px 12px; align-content: start; margin: 0 -4px; padding: 4px; }
+:is(.ptt, #ptt) button.ptt-ronda-planta { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1px; border-radius: 12px; font-size: 14px; line-height: 1.3; }
+:is(.ptt, #ptt) .ptt-ronda-planta .ptt-foto { aspect-ratio: 1; margin-bottom: 7px; }
+:is(.ptt, #ptt) .ptt-ronda-planta .ptt-foto > img { transition: opacity 120ms; }
+:is(.ptt, #ptt) .ptt-ronda-planta b { font-weight: 580; }
+:is(.ptt, #ptt) .ptt-ronda-planta > span:last-child:not(.ptt-sed) { color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-ronda-planta[aria-pressed="false"] .ptt-foto > img { opacity: 0.6; }
+:is(.ptt, #ptt) .ptt-ronda-planta[aria-pressed="true"] .ptt-foto { box-shadow: 0 0 0 3px var(--ptt-agua); }
+:is(.ptt, #ptt) .ptt-ronda-marca { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ptt-agua); color: var(--ptt-sobre-agua); scale: 0; transition: scale 160ms cubic-bezier(0.2, 0, 0, 1); }
+:is(.ptt, #ptt) .ptt-ronda-marca svg { width: 15px; height: 15px; fill: currentColor; }
+:is(.ptt, #ptt) .ptt-ronda-planta[aria-pressed="true"] .ptt-ronda-marca { scale: 1; }
+
+.modal:is(.ptt-ficha, #ptt) { width: min(980px, 94vw); height: min(740px, 88vh); max-height: 88vh; padding: 0; overflow: hidden; }
+.modal:is(.ptt-ficha, #ptt) .modal-header { height: 0; min-height: 0; margin: 0; padding: 0; border: 0; }
+.modal:is(.ptt-ficha, #ptt) .modal-content { display: grid; grid-template-columns: 44% minmax(0, 1fr); height: 100%; margin: 0; padding: 0; overflow: hidden; }
+:is(.ptt, #ptt) .ptt-ficha-foto { position: relative; min-height: 0; background: var(--ptt-suave); }
+:is(.ptt, #ptt) .ptt-ficha-foto > img { width: 100%; height: 100%; object-fit: cover; }
+:is(.ptt, #ptt) .ptt-ficha-foto > .ptt-btn { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; }
+:is(.ptt, #ptt) .ptt-ficha-datos { overflow-y: auto; padding: 36px 32px 40px; display: grid; gap: 28px; align-content: start; }
+:is(.ptt, #ptt) .ptt-ficha-cab h1 { font-size: 28px; padding-right: 28px; }
+:is(.ptt, #ptt) .ptt-ficha-cab p { margin-top: 5px; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-ficha-estado { display: flex; align-items: center; gap: 14px; }
+:is(.ptt, #ptt) .ptt-ficha-estado .ptt-nivel { position: relative; inset: auto; flex: none; height: 48px; background: var(--ptt-suave-2); box-shadow: none; }
+:is(.ptt, #ptt) .ptt-ficha-estado .ptt-nivel-agua { background: var(--ptt-agua); }
+:is(.ptt, #ptt) .ptt-ficha-estado > div { display: grid; }
+:is(.ptt, #ptt) .ptt-ficha-estado b { font-size: 19px; font-weight: 620; line-height: 1.25; }
+:is(.ptt, #ptt) .ptt-ficha-estado > div span { color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-ficha-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+
+:is(.ptt, #ptt) .ptt-cuidados { display: grid; }
+:is(.ptt, #ptt) .ptt-cuidados > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--ptt-linea); }
+:is(.ptt, #ptt) .ptt-cuidados dt { font-weight: 560; }
+:is(.ptt, #ptt) .ptt-cuidados dd p + p { margin-top: 6px; }
+
+:is(.ptt, #ptt) .ptt-estaciones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+:is(.ptt, #ptt) .ptt-estaciones > div { display: grid; padding: 10px 12px; border-radius: 10px; background: var(--ptt-suave); }
+:is(.ptt, #ptt) .ptt-estaciones b { font-size: 20px; font-weight: 620; line-height: 1.2; font-variant-numeric: tabular-nums; }
+:is(.ptt, #ptt) .ptt-estaciones span { font-size: 13px; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-estaciones .ptt-actual { background: var(--ptt-agua-fondo); }
+:is(.ptt, #ptt) .ptt-estaciones .ptt-actual span { color: var(--text-normal); }
+
+:is(.ptt, #ptt) .ptt-ritmo { position: relative; height: 50px; margin: 2px 4px 0 0; border-bottom: 1px solid var(--ptt-linea); }
+:is(.ptt, #ptt) .ptt-ritmo-mes { position: absolute; top: 0; font-size: 13px; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-ritmo-riego { position: absolute; bottom: 0; width: 4px; height: 22px; border-radius: 2px 2px 0 0; background: var(--ptt-agua); }
+:is(.ptt, #ptt) .ptt-seccion > .ptt-btn { justify-self: start; }
+:is(.ptt, #ptt) .ptt-registro li { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; }
+:is(.ptt, #ptt) .ptt-registro li > div { flex: 1; min-width: 0; padding-top: 5px; }
+:is(.ptt, #ptt) .ptt-registro b { font-weight: 500; }
+:is(.ptt, #ptt) .ptt-registro p { color: var(--ptt-texto-2); white-space: pre-line; }
+:is(.ptt, #ptt) .ptt-registro li img { margin-top: 8px; width: 160px; border-radius: 10px; }
+:is(.ptt, #ptt) .ptt-registro time { padding-top: 5px; color: var(--ptt-texto-2); font-variant-numeric: tabular-nums; }
+:is(.ptt, #ptt) .ptt-registro-icono { display: grid; place-items: center; width: 24px; height: 32px; color: var(--ptt-texto-2); }
+:is(.ptt, #ptt) .ptt-registro-icono svg { width: 17px; height: 17px; }
+:is(.ptt, #ptt) .ptt-registro-icono.ptt-agua { color: var(--ptt-agua); }
+
+.modal:is(.ptt-editar, #ptt) { width: min(600px, 94vw); max-height: 88vh; display: flex; flex-direction: column; }
+.modal:is(.ptt-editar, #ptt) .modal-content { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; margin: 0 -4px; padding: 0 4px; }
+:is(.ptt, #ptt) .ptt-form { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 16px; align-content: start; margin: 0 -4px; padding: 4px; }
+:is(.ptt, #ptt) .ptt-form h2 { margin-top: 12px; }
+:is(.ptt, #ptt) .ptt-form .ptt-nota { margin-top: -8px; }
+:is(.ptt, #ptt) .ptt-form-foto { display: flex; align-items: center; gap: 16px; }
+:is(.ptt, #ptt) .ptt-form-foto .ptt-foto { width: 88px; height: 110px; flex: none; }
+:is(.ptt, #ptt) .ptt-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+:is(.ptt, #ptt) .ptt-cuatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+.modal:is(.ptt-ronda, .ptt-editar, #ptt) .ptt-modal-pie { flex: none; margin: 0 -20px; padding: 16px 20px 0; border-top: 1px solid var(--ptt-linea); }
+.modal:is(.ptt-corto, #ptt) .ptt-modal-pie { margin: 0; padding: 4px 0 0; border: 0; }
+
+/* ---------- Avisos ---------- */
+
+.ptt-aviso { display: grid; gap: 8px; }
+:is(.ptt-aviso, #ptt) .ptt-aviso-acciones { display: flex; gap: 16px; }
+:is(.ptt-aviso, #ptt) .ptt-aviso-acciones button { height: auto; padding: 4px 0; border: 0; background: none; box-shadow: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------- Móvil ---------- */
+
+@container (max-width: 600px) {
+    :is(.ptt, #ptt) .ptt-barra { margin-bottom: 26px; }
+    :is(.ptt, #ptt) .ptt-pestanas { gap: 18px; }
+    :is(.ptt, #ptt) h1 { font-size: 28px; }
+    :is(.ptt, #ptt) button.ptt-colapsa { width: 40px; padding: 0; }
+    :is(.ptt, #ptt) .ptt-colapsa .ptt-btn-texto { display: none; }
+    :is(.ptt, #ptt) .ptt-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+    :is(.ptt, #ptt) .ptt-cabecera > .ptt-fila { width: 100%; }
+    :is(.ptt, #ptt) .ptt-cuerpo-hoy .ptt-cabecera > .ptt-fila > .ptt-btn { flex: 1; }
+    :is(.ptt, #ptt) .ptt-buscar { flex: 1; }
+    :is(.ptt, #ptt) .ptt-herramientas .ptt-chips { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+    :is(.ptt, #ptt) .ptt-mes { gap: 4px; }
+    :is(.ptt, #ptt) button.ptt-celda { padding: 6px; border-radius: 9px; }
+    :is(.ptt, #ptt) .ptt-celda-n { font-size: 13px; }
+    :is(.ptt, #ptt) .ptt-es-hoy .ptt-celda-n { margin: -3px; padding: 3px 5px; border-radius: 6px; }
+    :is(.ptt, #ptt) .ptt-celda-regadas { font-size: 16px; }
+    :is(.ptt, #ptt) .ptt-celda-pie { min-height: 16px; }
+    :is(.ptt, #ptt) .ptt-micro { width: 16px; height: 16px; box-shadow: 0 0 0 1px var(--background-primary); }
+    :is(.ptt, #ptt) .ptt-celda-previstas .ptt-micro:nth-child(n + 2),
+    :is(.ptt, #ptt) .ptt-celda-cuenta { display: none; }
+    :is(.ptt, #ptt) .ptt-celda-total { display: inline; margin-left: 4px; font-size: 13px; font-weight: 560; line-height: 1; }
+    :is(.ptt, #ptt) .ptt-celda-punto { top: 7px; right: 7px; width: 6px; height: 6px; }
+}
+@media (max-width: 760px) {
+    .modal:is(.ptt-ficha, #ptt) .modal-content { display: block; overflow-y: auto; }
+    :is(.ptt, #ptt) .ptt-ficha-foto { height: 46vh; }
+    .modal:is(.ptt-ficha, #ptt) :is(.modal-close-button, .modal-header-button) { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--background-primary); }
+    :is(.ptt, #ptt) .ptt-ficha-datos { overflow: visible; padding: 24px 16px calc(40px + env(safe-area-inset-bottom)); }
+    :is(.ptt, #ptt) .ptt-cuidados > div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (max-width: 600px) {
+    :is(.ptt, #ptt) .ptt-raiz { padding-inline: 16px; padding-top: 12px; }
+    /* iOS hace zoom al enfocar campos de menos de 16px. */
+    :is(.ptt, #ptt) :is(input[type="text"], input[type="search"], input[type="number"], input[type="date"], textarea) { font-size: 16px; }
+    .modal:is(.ptt-modal, #ptt):not(.ptt-ficha) { padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .modal:is(.ptt-modal, #ptt) { max-width: 94vw; }
+    :is(.ptt, #ptt) .ptt-ronda-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+    :is(.ptt, #ptt) button.ptt-ronda-planta { font-size: 13px; overflow-wrap: anywhere; }
+    .modal:is(.ptt-ronda, #ptt) .ptt-chips { flex-wrap: nowrap; overflow-x: auto; flex: none; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+    .modal:is(.ptt-ronda, #ptt) .modal-content { margin: 0 -16px; padding: 0 16px; }
+    :is(.ptt, #ptt) .ptt-estaciones > div { padding: 9px 8px; }
+    :is(.ptt, #ptt) .ptt-cuatro { grid-template-columns: 1fr 1fr; }
+    :is(.ptt, #ptt) .ptt-modal-pie .ptt-btn { flex: 1; }
+    .modal:is(.ptt-ronda, .ptt-editar, #ptt) .ptt-modal-pie { margin: 0; padding: 16px 0 0; }
+}
+
+.is-mobile :is(.ptt, #ptt) .ptt-raiz { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.ptt, #ptt) * { transition: none !important; }
+}

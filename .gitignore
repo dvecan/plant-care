@@ -1,0 +1,5 @@
+# Datos de cada persona: plantas, historial y fotos. No deben subirse nunca.
+data.json
+fotos/
+
+.DS_Store
