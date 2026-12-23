@@ -413,7 +413,7 @@ class PlantCareView extends ItemView {
         });
         const acc = barra.createDiv({ cls: 'ptt-barra-acciones' });
         boton(acc, { texto: 'Ronda de riego', icono: 'droplets', cls: 'ptt-btn-suave ptt-colapsa', etiqueta: 'Ronda de riego', alPulsar: () => new RondaModal(this.plugin).open() });
-        const mas = boton(acc, { icono: 'plus', cls: 'ptt-btn-suave ptt-btn-solo', etiqueta: 'Añadir' });
+        const mas = boton(acc, { texto: 'Añadir', icono: 'plus', cls: 'ptt-btn-suave ptt-colapsa', etiqueta: 'Añadir' });
         mas.addEventListener('click', () => abrirMenu(mas, [
             { titulo: 'Añadir planta', icono: 'sprout', accion: () => new EditarModal(this.plugin, null).open() },
             { titulo: 'Añadir recordatorio', icono: 'bell', accion: () => new RecordatorioModal(this.plugin).open() }
@@ -449,7 +449,7 @@ class PlantCareView extends ItemView {
             const f = cab.createDiv({ cls: 'ptt-fila' });
             const pos = boton(f, { texto: 'Posponer', cls: 'ptt-btn-suave' });
             pos.addEventListener('click', () => abrirMenu(pos, pl.opcionesPosponer(toca)));
-            boton(f, { texto: 'Regar todas', icono: 'droplet', cls: 'ptt-btn-agua', alPulsar: () => pl.regar(toca) });
+            boton(f, { texto: 'Regar todas', cls: 'ptt-btn-agua', alPulsar: () => pl.regar(toca) });
         }
 
         const cols = c.createDiv({ cls: 'ptt-hoy' });
@@ -548,7 +548,7 @@ class PlantCareView extends ItemView {
         const t = f.createDiv({ cls: 'ptt-item-texto' });
         t.createEl('b', { text: r.texto });
         t.createSpan({ text: mayuscula(fechaRelativa(r.fecha)) });
-        boton(f, { icono: 'pencil', cls: 'ptt-btn-suave ptt-btn-solo', etiqueta: `Editar: ${r.texto}`, alPulsar: () => new RecordatorioModal(pl, r).open() });
+        boton(f, { texto: 'Editar', cls: 'ptt-btn-suave', etiqueta: `Editar: ${r.texto}`, alPulsar: () => new RecordatorioModal(pl, r).open() });
         boton(f, { texto: 'Hecho', cls: 'ptt-btn-suave', alPulsar: () => pl.cambiarRecordatorios(pl.datos.recordatoriosLibres.filter(x => x.id !== r.id), 'Recordatorio hecho.') });
     }
 
@@ -596,11 +596,11 @@ class PlantCareView extends ItemView {
         };
         if (grande) {
             const f = t.createDiv({ cls: 'ptt-tarjeta-acciones' });
-            boton(f, { texto: 'Regar', icono: 'droplet', cls: 'ptt-btn-agua', etiqueta: `Regar ${n.principal}`, alPulsar: regar });
-            const pos = boton(f, { icono: 'clock', cls: 'ptt-btn-suave ptt-btn-solo', etiqueta: `Posponer ${n.principal}` });
+            boton(f, { texto: 'Regar', cls: 'ptt-btn-agua', etiqueta: `Regar ${n.principal}`, alPulsar: regar });
+            const pos = boton(f, { texto: 'Posponer', cls: 'ptt-btn-suave', etiqueta: `Posponer ${n.principal}` });
             pos.addEventListener('click', () => abrirMenu(pos, pl.opcionesPosponer([p])));
         } else {
-            boton(pie, { icono: 'droplet', cls: `ptt-btn-solo ${e.toca ? 'ptt-btn-agua' : 'ptt-btn-suave'}`, etiqueta: `Regar ${n.principal}`, alPulsar: regar });
+            boton(pie, { texto: 'Regar', cls: `${e.toca ? 'ptt-btn-agua' : 'ptt-btn-suave'}`, etiqueta: `Regar ${n.principal}`, alPulsar: regar });
         }
         return t;
     }
@@ -634,7 +634,7 @@ class PlantCareView extends ItemView {
             b.addEventListener('click', () => { this.lugar = l; listar(); });
             return [l, b];
         });
-        const ord = boton(h, { texto: 'Ordenar', icono: 'arrow-up-down', cls: 'ptt-btn-suave ptt-colapsa', etiqueta: 'Ordenar' });
+        const ord = boton(h, { texto: 'Ordenar', cls: 'ptt-btn-suave' });
         ord.addEventListener('click', () => abrirMenu(ord, [['sed', 'Por próximo riego'], ['nombre', 'Por nombre'], ['nuevas', 'Las más nuevas']].map(([id, titulo]) => (
             { titulo, marcado: this.orden === id, accion: () => { this.orden = id; listar(); } }))));
 
@@ -741,8 +741,8 @@ class PlantCareView extends ItemView {
         }
         if (!algo) lado.createEl('p', { cls: 'ptt-nota', text: f > hoy() ? 'Nada previsto este día.' : 'Nada registrado este día.' });
         const fila = lado.createDiv({ cls: 'ptt-fila' });
-        if (f <= hoy()) boton(fila, { texto: 'Apuntar riego', icono: 'droplet', cls: 'ptt-btn-suave', alPulsar: () => new RondaModal(pl, f).open() });
-        if (f >= hoy()) boton(fila, { texto: 'Añadir recordatorio', icono: 'bell', cls: 'ptt-btn-suave', alPulsar: () => new RecordatorioModal(pl, null, f).open() });
+        if (f <= hoy()) boton(fila, { texto: 'Apuntar riego', cls: 'ptt-btn-suave', alPulsar: () => new RondaModal(pl, f).open() });
+        if (f >= hoy()) boton(fila, { texto: 'Añadir recordatorio', cls: 'ptt-btn-suave', alPulsar: () => new RecordatorioModal(pl, null, f).open() });
     }
 }
 
@@ -861,7 +861,6 @@ class RegistrarModal extends ModalBase {
         const todos = Object.assign({ riego: { nombre: 'Riego', icono: 'droplet' } }, CUIDADOS);
         const bs = Object.entries(todos).map(([id, t]) => {
             const b = tipos.createEl('button', { cls: 'ptt-chip', attr: { type: 'button' } });
-            setIcon(b.createSpan({ cls: 'ptt-btn-icono' }), t.icono);
             b.createSpan({ text: t.nombre });
             b.addEventListener('click', () => { this.tipo = id; pintar(); });
             return [id, b];
@@ -873,7 +872,7 @@ class RegistrarModal extends ModalBase {
         let foto = null;
         const cajaFoto = extra.createDiv({ cls: 'ptt-adjunto' });
         const previa = cajaFoto.createEl('img', { attr: { alt: 'Foto elegida', hidden: 'true' } });
-        boton(cajaFoto, { texto: 'Añadir foto', icono: 'camera', cls: 'ptt-btn-suave', alPulsar: () => elegirFoto(f => { foto = f; previa.src = f.previa; previa.removeAttribute('hidden'); }) });
+        boton(cajaFoto, { texto: 'Añadir foto', cls: 'ptt-btn-suave', alPulsar: () => elegirFoto(f => { foto = f; previa.src = f.previa; previa.removeAttribute('hidden'); }) });
         const pintar = () => {
             bs.forEach(([id, b]) => b.setAttribute('aria-pressed', String(id === this.tipo)));
             extra.toggleClass('ptt-oculto', this.tipo === 'riego');
@@ -949,7 +948,7 @@ class FichaModal extends ModalBase {
         if (src) foto.createEl('img', { attr: { src, alt: p.nombre } });
         else {
             setIcon(foto.createSpan({ cls: 'ptt-sin-foto' }), 'leaf');
-            boton(foto, { texto: 'Añadir foto', icono: 'camera', cls: 'ptt-btn-suave', alPulsar: () => elegirFoto(async f => { const g = await pl.guardarFoto(f); p.fotoUrl = g.ruta; p.fotoMin = g.mini; await pl.guardar(); repintar(); }) });
+            boton(foto, { texto: 'Añadir foto', cls: 'ptt-btn-suave', alPulsar: () => elegirFoto(async f => { const g = await pl.guardarFoto(f); p.fotoUrl = g.ruta; p.fotoMin = g.mini; await pl.guardar(); repintar(); }) });
         }
 
         const d = this.datos = c.createDiv({ cls: 'ptt-ficha-datos' });
@@ -970,7 +969,7 @@ class FichaModal extends ModalBase {
         if (p.archivada) {
             boton(acc, { texto: 'Recuperar', cls: 'ptt-btn-agua', alPulsar: async () => { delete p.archivada; await pl.guardar(); repintar(); } });
         } else {
-            boton(acc, { texto: 'Regar', icono: 'droplet', cls: 'ptt-btn-agua', alPulsar: async () => { await pl.regar([p]); repintar(); } });
+            boton(acc, { texto: 'Regar', cls: 'ptt-btn-agua', alPulsar: async () => { await pl.regar([p]); repintar(); } });
             boton(acc, { texto: 'Cambiar fecha', cls: 'ptt-btn-suave', alPulsar: () => new FechaModal(pl, p, repintar).open() });
             boton(acc, { texto: 'Registrar', cls: 'ptt-btn-suave', alPulsar: () => new RegistrarModal(pl, p, 'abono', repintar).open() });
         }
@@ -1109,7 +1108,7 @@ class EditarModal extends ModalBase {
         const marco = cajaFoto.createDiv({ cls: 'ptt-foto' });
         const pintarFoto = (src) => { marco.empty(); if (src) marco.createEl('img', { attr: { src, alt: '' } }); else setIcon(marco.createSpan({ cls: 'ptt-sin-foto' }), 'leaf'); };
         pintarFoto(pl.foto(p.fotoUrl));
-        boton(cajaFoto, { texto: p.fotoUrl ? 'Cambiar foto' : 'Añadir foto', icono: 'camera', cls: 'ptt-btn-suave', alPulsar: () => elegirFoto(f => { foto = f; pintarFoto(f.previa); }) });
+        boton(cajaFoto, { texto: p.fotoUrl ? 'Cambiar foto' : 'Añadir foto', cls: 'ptt-btn-suave', alPulsar: () => elegirFoto(f => { foto = f; pintarFoto(f.previa); }) });
 
         const nombre = this.campo(c, 'Nombre', { valor: p.nombre || '', ayuda: 'Ej.: Ficus lyrata (Ficus lira)' });
         const dos = c.createDiv({ cls: 'ptt-dos' });

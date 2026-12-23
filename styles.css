@@ -95,6 +95,7 @@
 :is(.ptt, #ptt) button.ptt-btn:disabled { opacity: 0.45; cursor: default; }
 :is(.ptt, #ptt) .ptt-btn-icono { display: inline-flex; }
 :is(.ptt, #ptt) .ptt-btn-icono svg { width: 17px; height: 17px; }
+:is(.ptt, #ptt) .ptt-colapsa .ptt-btn-icono { display: none; }
 :is(.ptt, #ptt) .ptt-fila { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- Barra superior ---------- */
@@ -167,7 +168,8 @@
 :is(.ptt, #ptt) .ptt-sed { color: var(--ptt-barro); font-weight: 560; }
 :is(.ptt, #ptt) .ptt-regada .ptt-tarjeta-estado { visibility: hidden; }
 :is(.ptt, #ptt) .ptt-tarjeta-acciones { display: flex; gap: 8px; padding-top: 12px; }
-:is(.ptt, #ptt) .ptt-tarjeta-acciones .ptt-btn-agua { flex: 1; }
+:is(.ptt, #ptt) .ptt-tarjeta-acciones .ptt-btn { flex: 1 1 0; padding: 0 8px; }
+:is(.ptt, #ptt) .ptt-tarjeta-pie > .ptt-btn { flex: none; padding: 0 14px; }
 
 /* Una sola planta pendiente: foto y datos en horizontal para no dejar media pantalla vacía. */
 :is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una { grid-template-columns: minmax(0, 1fr); }
@@ -177,7 +179,7 @@
 :is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una h3 { font-size: clamp(18px, 3.4cqi, 24px); line-height: 1.2; letter-spacing: -0.015em; }
 :is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una :is(.ptt-tarjeta-sub, .ptt-tarjeta-estado) { font-size: 16px; margin-top: 3px; }
 :is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta-acciones { padding-bottom: 4px; }
-:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta-acciones .ptt-btn-agua { flex: 0 1 180px; }
+:is(.ptt, #ptt) .ptt-rejilla.ptt-rejilla-una .ptt-tarjeta-acciones .ptt-btn { flex: 0 1 150px; }
 
 /* ---------- Hoy ---------- */
 
@@ -413,6 +415,8 @@
     :is(.ptt, #ptt) h1 { font-size: 28px; }
     :is(.ptt, #ptt) button.ptt-colapsa { width: 40px; padding: 0; }
     :is(.ptt, #ptt) .ptt-colapsa .ptt-btn-texto { display: none; }
+    :is(.ptt, #ptt) .ptt-colapsa .ptt-btn-icono { display: inline-flex; }
+    :is(.ptt, #ptt) .ptt-rejilla:not(.ptt-rejilla-una) .ptt-tarjeta-pie { flex-direction: column; align-items: stretch; }
     :is(.ptt, #ptt) .ptt-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
     :is(.ptt, #ptt) .ptt-cabecera > .ptt-fila { width: 100%; }
     :is(.ptt, #ptt) .ptt-cuerpo-hoy .ptt-cabecera > .ptt-fila > .ptt-btn { flex: 1; }

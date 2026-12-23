@@ -1,7 +1,7 @@
 {
   "id": "plant-care",
   "name": "Plant Care",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "minAppVersion": "1.4.0",
   "description": "Riego y cuidado de tus plantas, con rondas de riego, calendario e historial.",
   "author": "dvecan",
